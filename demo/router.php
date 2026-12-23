@@ -42,4 +42,6 @@ if (!isset($files[$path])) {
 // The chat works under a strict policy, without 'unsafe-inline'.
 header("Content-Security-Policy: default-src 'self'");
 header('Content-Type: ' . $files[$path][1]);
-readfile(__DIR__ . '/' . $files[$path][0]);
+
+// The sitemap is written for port 8080.
+echo str_replace(':8080/', ":{$_SERVER['SERVER_PORT']}/", (string) file_get_contents(__DIR__ . '/' . $files[$path][0]));

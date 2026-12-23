@@ -12,15 +12,26 @@ use AntonZamov\Chatbot\Search\SiteIndex;
 
 require __DIR__ . '/../autoload.php';
 
+// Another program, or another demo, may already have the port.
+$port = 8080;
+while (($other = @fsockopen('127.0.0.1', $port, $code, $reason, 0.3)) !== false) {
+    fclose($other);
+    $port++;
+}
+putenv("DEMO_PORT=$port");
+
 $demo = dirname(__DIR__) . '/demo';
 $config = require $demo . '/config.php';
 
-// The server is not running yet, so the pages come from the disk.
-$crawler = new Crawler(
-    fetch: static fn(string $url) => file_get_contents($demo . '/site' . parse_url($url, PHP_URL_PATH)) ?: null,
-);
+// The server is not running yet, so the pages come from the disk. The sitemap
+// is written for port 8080.
+$crawler = new Crawler(fetch: static function (string $url) use ($demo, $port): ?string {
+    $file = (string) file_get_contents($demo . '/site' . parse_url($url, PHP_URL_PATH));
+
+    return str_replace(':8080/', ":$port/", $file) ?: null;
+});
 $passages = iterator_to_array($crawler->crawl($config->sitemap), false);
 (new SiteIndex(new Database($config->database)))->replaceWith($passages);
 
-echo "Open http://127.0.0.1:8080/ in a browser. Ctrl+C stops the demo.\n";
-passthru(escapeshellarg(PHP_BINARY) . ' -S 127.0.0.1:8080 ' . escapeshellarg($demo . '/router.php'));
+echo "Open http://127.0.0.1:$port/ in a browser. Ctrl+C stops the demo.\n";
+passthru(escapeshellarg(PHP_BINARY) . " -S 127.0.0.1:$port " . escapeshellarg($demo . '/router.php'));
