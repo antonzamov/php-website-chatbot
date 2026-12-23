@@ -1,0 +1,4 @@
+/.cache/
+/composer.lock
+/config.php
+/vendor/

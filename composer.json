@@ -1,0 +1,45 @@
+{
+    "name": "antonzamov/website-chatbot",
+    "description": "An AI assistant for PHP websites that answers from the site's own pages, with a daily budget and nothing to steal.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["chatbot", "ai", "claude", "rag", "security", "prompt-injection"],
+    "authors": [
+        {
+            "name": "Anton Zamov",
+            "homepage": "https://zamsec.com/anton/"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_sqlite": "*"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "AntonZamov\\Chatbot\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AntonZamov\\Chatbot\\Demo\\": "demo/",
+            "AntonZamov\\Chatbot\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse",
+        "style": "php-cs-fixer fix"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

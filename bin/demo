@@ -1,0 +1,26 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Starts a small example website with the chat on it. Without ANTHROPIC_API_KEY
+// the chat only quotes the best matching passage, which costs nothing.
+
+use AntonZamov\Chatbot\Database;
+use AntonZamov\Chatbot\Search\Crawler;
+use AntonZamov\Chatbot\Search\SiteIndex;
+
+require __DIR__ . '/../autoload.php';
+
+$demo = dirname(__DIR__) . '/demo';
+$config = require $demo . '/config.php';
+
+// The server is not running yet, so the pages come from the disk.
+$crawler = new Crawler(
+    fetch: static fn(string $url) => file_get_contents($demo . '/site' . parse_url($url, PHP_URL_PATH)) ?: null,
+);
+$passages = iterator_to_array($crawler->crawl($config->sitemap), false);
+(new SiteIndex(new Database($config->database)))->replaceWith($passages);
+
+echo "Open http://127.0.0.1:8080/ in a browser. Ctrl+C stops the demo.\n";
+passthru(escapeshellarg(PHP_BINARY) . ' -S 127.0.0.1:8080 ' . escapeshellarg($demo . '/router.php'));

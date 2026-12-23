@@ -1,0 +1,40 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Reads the pages of the website into the search index. Run it after changes
+// to the site, or every night: 15 3 * * * php /path/to/bin/index --quiet
+
+use AntonZamov\Chatbot\Config;
+use AntonZamov\Chatbot\Database;
+use AntonZamov\Chatbot\Search\Crawler;
+use AntonZamov\Chatbot\Search\SiteIndex;
+
+require __DIR__ . '/../autoload.php';
+
+$isQuiet = in_array('--quiet', $argv, true);
+
+try {
+    $config = Config::load(__DIR__ . '/../config.php');
+    $crawler = new Crawler(
+        maxPages: $config->maxPages,
+        report: $isQuiet ? null : static function (string $line): void {
+            echo $line, "\n";
+        },
+    );
+
+    // All pages are read before the database is touched, so the lock is short.
+    $passages = iterator_to_array($crawler->crawl($config->sitemap), false);
+    if ($passages === []) {
+        throw new RuntimeException("Found no text through $config->sitemap. The old index stays as it was.");
+    }
+    (new SiteIndex(new Database($config->database)))->replaceWith($passages);
+} catch (Throwable $e) {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(1);
+}
+
+if (!$isQuiet) {
+    printf("\n%d passages are ready to be searched.\n", count($passages));
+}

@@ -1,0 +1,11 @@
+parameters:
+    level: 8
+    paths:
+        - bin/ask
+        - bin/demo
+        - bin/index
+        - demo
+        - public
+        - src
+        - tests
+    tmpDir: .cache/phpstan
